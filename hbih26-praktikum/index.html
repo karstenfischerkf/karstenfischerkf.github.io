@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  ÜBUNGSSEITEN-VORLAGE – Hinweis für Claude:
+  Eine einzige Datei, läuft ohne Server, ohne Konto, ohne Internet-Dienste (Fortschritt im Browser gespeichert).
+  ALLE Inhalte stehen im Block CONFIG weiter unten. Für eine neue Übungsseite normalerweise nur CONFIG austauschen
+  (Titel, Fach, Klasse, Themen, Aufgaben, Spickzettel, Texte) und die Farben in :root anpassen.
+  Die Beispielinhalte („Einheiten & Umrechnen“) sind nur ein Platzhalter – komplett ersetzen.
+  Details: ANLEITUNG-FUER-CLAUDE.txt
+-->
+<title>Fit fürs Praktikum · DEKOM HBIH26</title>
+<style>
+:root{
+  --bg:#f6f4ef;--card:#fff;--soft:#fbfaf7;--ink:#16161d;--mut:#64636c;--line:#e7e3da;--line2:#d8d3c7;
+  --acc:#1f5fa3;--acc2:#184c84;--accSoft:#e6effa;--ok:#14855a;--okSoft:#e3f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#b7791f;--goldSoft:#fff6df;--r:16px;
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#f6f4efe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:150px;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+const CONFIG = {
+  storageKey: "hbih26-praktikum-dekom",
+  subject: "DEKOM · HBIH26",
+  title: "Fit fürs Praktikum",
+  intro: "Bewerbung, Telefonat, erster Tag im Betrieb und Praktikumsbericht: Hier übst du alles, was du für dein Praktikum in Bau- und Holztechnik brauchst – mit Tipps, Erklärungen und Abzeichen. Dein Fortschritt wird auf diesem Gerät gespeichert.",
+  teacher: "Fischer",
+  roundLength: 6,
+  levels: {
+    basis:    {name:"Basis",    text:"Grundlagen sicher üben",     xp:10, icon:"🧱"},
+    standard: {name:"Standard", text:"Typische Situationen",        xp:15, icon:"🔨"},
+    profi:    {name:"Profi",    text:"Knifflig – für Ehrgeizige",  xp:20, icon:"🏗️"}
+  },
+  missions: [
+    { id:"bewerbung", icon:"✉️", title:"Bewerbung schreiben", sub:"Anschreiben · Lebenslauf · DIN 5008",
+      basis:[
+        {type:"choice", q:"Was gehört in der Regel zu einer Bewerbung um einen Praktikumsplatz?", options:["Anschreiben, Lebenslauf und letztes Zeugnis","Nur ein Foto","Lebenslauf und Ausweiskopie"], a:0, hint:"Der Betrieb will wissen: Wer bist du, was kannst du, warum gerade dort?", explain:"Üblich sind Anschreiben, tabellarischer Lebenslauf und das letzte Zeugnis."},
+        {type:"gap", q:"Kennst du keine Ansprechperson, schreibst du: „Sehr geehrte Damen und ___,“", a:["Herren"], hint:"Die Anrede richtet sich an alle im Betrieb.", explain:"„Sehr geehrte Damen und Herren,“ – besser ist aber, die Ansprechperson vorher telefonisch zu erfragen."},
+        {type:"gap", q:"Die Grußformel lautet: „Mit freundlichen ___“", a:["Grüßen","Gruessen"], hint:"Mehrzahl von „Gruß“.", explain:"„Mit freundlichen Grüßen“ – danach folgt die Unterschrift."},
+        {type:"truefalse", q:"Nach der Grußformel „Mit freundlichen Grüßen“ steht ein Komma.", a:false, hint:"Denk an die DIN 5008.", explain:"Nach der Grußformel steht kein Komma (DIN 5008)."},
+        {type:"choice", q:"Wie lang sollte ein Anschreiben sein?", options:["Höchstens eine Seite","Zwei bis drei Seiten","Egal – Hauptsache ausführlich"], a:0, hint:"Personalverantwortliche haben wenig Zeit.", explain:"Ein Anschreiben passt auf eine Seite – kurz, klar, auf den Punkt."},
+        {type:"truefalse", q:"Im Lebenslauf darf nichts erfunden oder geschönt werden.", a:true, hint:"Was passiert, wenn es im Praktikum auffällt?", explain:"Falsche Angaben fallen spätestens im Praktikum auf und zerstören Vertrauen."},
+        {type:"choice", q:"Welche E-Mail-Adresse ist für eine Bewerbung geeignet?", options:["partyking2009@…","lena.schmidt@…","baustellenboss99@…"], a:1, hint:"Seriös = Vor- und Nachname.", explain:"Eine Adresse aus Vor- und Nachname wirkt seriös."},
+        {type:"gap", q:"Der Lebenslauf wird meist als Tabelle geschrieben. Man nennt ihn deshalb einen ___ Lebenslauf.", a:["tabellarischen"], hint:"Tabelle → tabellar…", explain:"Der tabellarische Lebenslauf ist der Standard."}
+      ],
+      standard:[
+        {type:"sort", q:"Bringe die Teile des Anschreibens in die richtige Reihenfolge (von oben nach unten).", items:["Betreff","Anrede","Einleitung: Warum schreibe ich?","Hauptteil: Was kann ich, warum dieser Betrieb?","Schluss: Bitte um ein Gespräch","Grußformel und Unterschrift"], hint:"Erst worum es geht, dann wen du ansprichst.", explain:"Betreff → Anrede → Einleitung → Hauptteil → Schluss → Gruß."},
+        {type:"truefalse", q:"Vor die Betreffzeile schreibt man nach DIN 5008 das Wort „Betreff:“.", a:false, hint:"Die Zeile spricht für sich.", explain:"Der Betreff steht ohne das Wort „Betreff“, meist fett gedruckt."},
+        {type:"choice", q:"Nach der Anrede „Sehr geehrter Herr Kaya,“ beginnt der erste Satz …", options:["klein (außer bei Nomen oder „Sie“)","immer groß","mit einem Gedankenstrich"], a:0, hint:"Nach dem Komma geht der Satz weiter.", explain:"Die Anrede endet mit Komma, der Satz geht klein weiter – außer das erste Wort ist ein Nomen oder die Höflichkeitsform „Sie“."},
+        {type:"choice", q:"Welcher Einstieg ins Anschreiben ist am besten?", options:["„Hiermit bewerbe ich mich …“","„Auf Ihrer Website habe ich gesehen, dass Sie Dachstühle in Holzbauweise errichten – genau das möchte ich im Praktikum kennenlernen.“","„Ich brauche ein Praktikum für die Schule.“"], a:1, hint:"Was weckt beim Betrieb Interesse?", explain:"Ein konkreter Bezug zum Betrieb überzeugt. „Hiermit bewerbe ich mich“ ist eine abgenutzte Floskel."},
+        {type:"gap", q:"Statt „Ich würde mich freuen …“ schreibst du besser: „Ich ___ mich über eine Einladung.“", a:["freue"], hint:"Kein Konjunktiv – zeig Selbstbewusstsein.", explain:"„Ich freue mich …“ klingt sicherer als „Ich würde mich freuen …“."},
+        {type:"truefalse", q:"Im Lebenslauf steht die aktuelle Station meist ganz oben.", a:true, hint:"Was interessiert den Betrieb am meisten?", explain:"Üblich ist die umgekehrte Reihenfolge: das Neueste zuerst."},
+        {type:"choice", q:"Was gehört NICHT in einen Lebenslauf für ein Praktikum?", options:["Schulischer Werdegang","Praktische Erfahrungen (z. B. Ferienjob)","Die Berufe deiner Freunde"], a:2, hint:"Es geht nur um dich.", explain:"Persönliche Daten, Schule, Praxiserfahrung, Kenntnisse und Interessen gehören hinein – Infos über andere nicht."},
+        {type:"choice", q:"In welchem Format verschickst du Bewerbungsunterlagen per E-Mail?", options:["Als PDF-Datei","Als Handyfotos","Als bearbeitbare Word-Datei"], a:0, hint:"Das Format soll auf jedem Gerät gleich aussehen.", explain:"PDF sieht überall gleich aus – am besten eine Datei mit klarem Namen, z. B. bewerbung_praktikum_name.pdf."}
+      ],
+      profi:[
+        {type:"choice", q:"Welcher Satz zeigt im Hauptteil am besten, dass du zum Betrieb passt?", options:["„Ich bin teamfähig, motiviert und belastbar.“","„Im Fachpraxisunterricht habe ich einen Holzrahmen nach Zeichnung gefertigt. Dabei habe ich gelernt, genau zu messen und sauber zu arbeiten.“","„Handwerk finde ich irgendwie cool.“"], a:1, hint:"Behaupten ist leicht – belegen überzeugt.", explain:"Eigenschaften mit einem konkreten Beispiel belegen, statt sie nur aufzuzählen."},
+        {type:"sort", q:"Bringe die Schritte deiner Bewerbung in eine sinnvolle Reihenfolge.", items:["Betriebe recherchieren","Ansprechperson telefonisch erfragen","Anschreiben und Lebenslauf schreiben","Unterlagen Korrektur lesen lassen","Bewerbung als PDF verschicken","Nach etwa einer Woche freundlich nachfragen"], hint:"Erst informieren, dann schreiben, dann senden.", explain:"Recherche → Ansprechperson → Schreiben → Korrektur → Versand → Nachfassen."},
+        {type:"truefalse", q:"Ein Bewerbungsfoto ist in Deutschland vorgeschrieben.", a:false, hint:"Es gibt dazu keine Pflicht.", explain:"Ein Foto ist freiwillig. Wenn du eins nutzt, dann ein seriöses – kein Selfie."},
+        {type:"gap", q:"Unter der Unterschrift zeigt das Wort ___, welche Unterlagen beigefügt sind.", a:["Anlagen","Anlage"], hint:"Die Unterlagen werden dem Brief „beigelegt“.", explain:"Unter „Anlagen“ listest du z. B. Lebenslauf und Zeugnis auf."},
+        {type:"choice", q:"Welcher Schlusssatz ist am überzeugendsten?", options:["„Über eine Einladung zu einem persönlichen Gespräch freue ich mich.“","„Ich hoffe, Sie melden sich vielleicht irgendwann.“","„Bitte antworten Sie schnell, ich brauche den Platz.“"], a:0, hint:"Höflich, aber selbstbewusst.", explain:"Klar, freundlich, ohne Konjunktiv und ohne Druck."},
+        {type:"truefalse", q:"Wörter wie „teamfähig“ und „belastbar“ wirken stärker, wenn man sie mit einem Beispiel belegt.", a:true, hint:"Woran erkennt der Betrieb, dass es stimmt?", explain:"Ein Beispiel macht aus einer Floskel eine glaubwürdige Aussage."},
+        {type:"choice", q:"Im Anschreiben steht „Holzbau Bruning“, die Firma heißt aber „Holzbau Brüning GmbH“. Wie wirkt das?", options:["Egal, das merkt niemand","Unsorgfältig – Namen immer genau prüfen","Locker und sympathisch"], a:1, hint:"Wie würdest du dich fühlen, wenn dein Name falsch geschrieben wäre?", explain:"Fehler im Firmennamen wirken unsorgfältig und deuten auf eine Serienbewerbung hin."},
+        {type:"gap", q:"Ein Anschreiben, das an viele Betriebe genau gleich verschickt wird, nennt man eine ___bewerbung.", a:["Serien","Massen"], hint:"Wie eine Serie: immer dasselbe.", explain:"Serienbewerbungen erkennt man schnell – passe jedes Anschreiben an den Betrieb an."}
+      ]},
+
+    { id:"kontakt", icon:"📞", title:"Telefon & E-Mail", sub:"Kontakt mit dem Betrieb",
+      basis:[
+        {type:"choice", q:"Wie meldest du dich, wenn du einen Betrieb anrufst?", options:["„Hallo, wer ist da?“","„Guten Tag, mein Name ist Lena Schmidt. Ich rufe wegen eines Praktikumsplatzes an.“","„Ja, hi, ich wollte mal fragen …“"], a:1, hint:"Gruß, Name, Anliegen.", explain:"Begrüßen, vollständigen Namen nennen, Anliegen kurz sagen."},
+        {type:"truefalse", q:"Bevor du anrufst, legst du Stift, Papier und Kalender bereit.", a:true, hint:"Was machst du, wenn ein Termin genannt wird?", explain:"So kannst du Namen und Termine sofort notieren."},
+        {type:"gap", q:"Einen Namen, den du am Telefon nicht verstanden hast, lässt du dir ___.", a:["buchstabieren"], hint:"B wie Berta, U wie Ulrich …", explain:"„Könnten Sie Ihren Namen bitte buchstabieren?“ ist völlig normal."},
+        {type:"choice", q:"Was gehört in die Betreffzeile einer E-Mail an den Betrieb?", options:["„Hallo“","„Bewerbung um einen Praktikumsplatz – Berufsfachschule Bautechnik“","Nichts – die Zeile bleibt leer"], a:1, hint:"Der Betrieb soll sofort sehen, worum es geht.", explain:"Ein klarer Betreff sorgt dafür, dass die E-Mail nicht untergeht."},
+        {type:"truefalse", q:"In einer E-Mail an den Betrieb kannst du Emojis und Abkürzungen wie „LG“ benutzen.", a:false, hint:"Ist das ein Chat mit Freunden?", explain:"Geschäftliche E-Mails sind förmlich: ausgeschriebene Grußformel, keine Emojis."},
+        {type:"choice", q:"Wie beendest du ein Telefonat mit dem Betrieb?", options:["Einfach auflegen","„Vielen Dank für die Auskunft. Auf Wiederhören!“","„Tschüssi!“"], a:1, hint:"Bedanken nicht vergessen.", explain:"Bedanken und höflich verabschieden – der letzte Eindruck bleibt."},
+        {type:"gap", q:"Am Telefon sagt man zum Abschied: „Auf ___!“", a:["Wiederhören"], hint:"Am Telefon sieht man sich nicht.", explain:"Am Telefon „Auf Wiederhören“, im persönlichen Gespräch „Auf Wiedersehen“."}
+      ],
+      standard:[
+        {type:"sort", q:"Bringe das Telefonat in die richtige Reihenfolge.", items:["Begrüßen und eigenen Namen nennen","Nach der zuständigen Person fragen","Anliegen kurz erklären","Rückfragen stellen und Wichtiges notieren","Ergebnis wiederholen","Bedanken und verabschieden"], hint:"Erst klären, ob du richtig verbunden bist.", explain:"Gruß/Name → zuständige Person → Anliegen → Rückfragen → Ergebnis sichern → Abschied."},
+        {type:"choice", q:"Du erreichst nur die Mailbox. Was tust du?", options:["Auflegen und es nie wieder versuchen","Langsam und deutlich Namen, Anliegen und Rückrufnummer aufsprechen","Fünfmal hintereinander anrufen"], a:1, hint:"Der Betrieb soll dich zurückrufen können.", explain:"Kurze, deutliche Nachricht mit Name, Anliegen und Rückrufnummer – oder später erneut anrufen."},
+        {type:"truefalse", q:"Das Ergebnis eines Telefonats (z. B. einen Termin) wiederholst du am Ende noch einmal.", a:true, hint:"So vermeidest du …", explain:"Wiederholen verhindert Missverständnisse: „Also Montag, 7 Uhr, Büro im Erdgeschoss – richtig?“"},
+        {type:"choice", q:"Welche E-Mail-Anrede passt, wenn du die Ansprechperson kennst?", options:["„Hey Herr Yilmaz!“","„Sehr geehrter Herr Yilmaz,“","„Hallo Yilmaz,“"], a:1, hint:"Förmlich und mit Komma.", explain:"„Sehr geehrter Herr Yilmaz,“ – danach geht es klein weiter."},
+        {type:"gap", q:"Bevor du eine E-Mail abschickst, prüfst du, ob der ___ wirklich dabei ist.", a:["Anhang"], hint:"Die PDF-Datei mit deinen Unterlagen.", explain:"„Anhang vergessen“ ist der Klassiker – immer vor dem Senden prüfen."},
+        {type:"choice", q:"Welche Anrufzeit ist für einen Handwerksbetrieb eher ungünstig?", options:["Dienstagvormittag","Mittwoch um 10 Uhr","Freitag kurz vor Feierabend"], a:2, hint:"Wann wollen alle nur noch nach Hause?", explain:"Kurz vor Feierabend hat kaum jemand Zeit. Vormittags unter der Woche klappt es meist besser."},
+        {type:"truefalse", q:"Eine E-Mail an den Betrieb braucht keine Grußformel und keinen Namen am Ende.", a:false, hint:"Woher weiß der Betrieb, wer schreibt?", explain:"Grußformel und vollständiger Name (mit Kontaktdaten) gehören immer dazu."}
+      ],
+      profi:[
+        {type:"choice", q:"Der Chef sagt am Telefon: „Schicken Sie mir das mal zu.“ Du bist unsicher, was gemeint ist. Was sagst du?", options:["„Okay.“ – und dann raten","„Damit ich Ihnen das Richtige schicke: Meinen Sie Anschreiben und Lebenslauf per E-Mail?“","„Was denn?“"], a:1, hint:"Gezielt und höflich nachfragen.", explain:"Gezielt nachfragen und das Verstandene wiederholen – das ist aktives Zuhören."},
+        {type:"gap", q:"Wenn du das Gehörte in eigenen Worten wiederholst, nennt man das ___.", a:["Paraphrasieren","Paraphrase","Paraphrasierung"], hint:"Fachbegriff, beginnt mit „Para…“.", explain:"Paraphrasieren ist ein Baustein des aktiven Zuhörens."},
+        {type:"truefalse", q:"Schreibst du mehreren Betrieben, setzt du alle Adressen gemeinsam ins Feld „An“.", a:false, hint:"Was sieht dann jeder Betrieb?", explain:"Dann sieht jeder Betrieb alle anderen Adressen und merkt die Serienmail. Besser: jedem Betrieb eine eigene E-Mail."},
+        {type:"sort", q:"Sortiere den Aufbau einer E-Mail an den Betrieb.", items:["Aussagekräftiger Betreff","Anrede","Anliegen","Bitte bzw. nächster Schritt","Grußformel","Name und Kontaktdaten (Signatur)"], hint:"Wie ein kurzer Brief.", explain:"Betreff → Anrede → Anliegen → Bitte → Gruß → Signatur."},
+        {type:"choice", q:"Wie antwortest du auf eine Praktikumszusage per E-Mail?", options:["„Cool, danke!“","„Sehr geehrte Frau Becker, vielen Dank für Ihre Zusage. Ich bestätige den Praktikumsbeginn am Montag um 7 Uhr. Mit freundlichen Grüßen …“","Gar nicht – die Zusage ist ja klar"], a:1, hint:"Bedanken und den Termin bestätigen.", explain:"Eine kurze, förmliche Bestätigung zeigt Zuverlässigkeit."},
+        {type:"truefalse", q:"Wer zügig (z. B. innerhalb von ein bis zwei Tagen) auf eine Zusage antwortet, wirkt zuverlässig.", a:true, hint:"Was denkt der Betrieb, wenn eine Woche nichts kommt?", explain:"Eine schnelle Rückmeldung zeigt Interesse und Verlässlichkeit."},
+        {type:"choice", q:"Die Verbindung ist schlecht, du verstehst die Uhrzeit nicht. Was sagst du?", options:["Nichts – irgendeine Uhrzeit aufschreiben","„Entschuldigung, die Verbindung ist schlecht. Könnten Sie die Uhrzeit bitte wiederholen?“","Auflegen und hoffen"], a:1, hint:"Lieber einmal mehr nachfragen.", explain:"Höflich nachfragen ist professionell – ein falscher Termin ist viel peinlicher."}
+      ]},
+
+    { id:"betrieb", icon:"🦺", title:"Auftreten im Betrieb", sub:"Umgangsformen · Sicherheit · Krankmeldung",
+      basis:[
+        {type:"truefalse", q:"Am ersten Praktikumstag bist du etwas früher da als vereinbart.", a:true, hint:"Erster Eindruck!", explain:"Lieber 10 Minuten zu früh als 1 Minute zu spät."},
+        {type:"choice", q:"Auf der Baustelle gehören zur Grundausstattung …", options:["Sicherheitsschuhe und Schutzhelm","Sneaker und Basecap","Sandalen"], a:0, hint:"Was schützt Kopf und Füße?", explain:"Sicherheitsschuhe und Helm sind auf der Baustelle Pflicht – dazu je nach Arbeit Handschuhe, Brille, Gehörschutz."},
+        {type:"choice", q:"Wann benutzt du privat dein Handy?", options:["Jederzeit","In den Pausen","Wenn niemand hinsieht"], a:1, hint:"Arbeitszeit ist Arbeitszeit.", explain:"Private Handynutzung nur in den Pausen – auf der Baustelle lenkt es außerdem gefährlich ab."},
+        {type:"gap", q:"Erwachsene im Betrieb sprichst du zunächst mit „___“ an, bis dir das Du angeboten wird.", a:["Sie"], hint:"Die Höflichkeitsform.", explain:"Erst „Sie“ – das Du wird dir angeboten."},
+        {type:"truefalse", q:"Wenn du etwas nicht verstanden hast, fragst du nach, statt einfach loszulegen.", a:true, hint:"Was kostet ein Fehler auf der Baustelle?", explain:"Nachfragen zeigt Sorgfalt und verhindert Fehler."},
+        {type:"choice", q:"Du bist krank und kannst nicht zum Praktikum. Was tust du?", options:["Nichts – am nächsten Tag erklären","Vor Arbeitsbeginn im Betrieb anrufen und Bescheid sagen","Einem Kollegen eine Nachricht auf Instagram schicken"], a:1, hint:"So früh wie möglich, direkt beim Betrieb.", explain:"Sofort, vor Arbeitsbeginn, telefonisch im Betrieb melden – und die Schule informieren."},
+        {type:"gap", q:"Wenn du krank bist, informierst du den Betrieb und die ___.", a:["Schule"], hint:"Das Praktikum ist eine Schulveranstaltung.", explain:"Betrieb UND Schule müssen Bescheid wissen."}
+      ],
+      standard:[
+        {type:"choice", q:"Ein Geselle erklärt dir einen Arbeitsschritt zu schnell. Was sagst du?", options:["„Hä?“","„Können Sie mir das bitte noch einmal zeigen? Ich möchte es richtig machen.“","Nichts – du probierst es einfach"], a:1, hint:"Höflich bitten und Interesse zeigen.", explain:"Höflich nachfragen zeigt Interesse und verhindert Fehler."},
+        {type:"truefalse", q:"Wer im Praktikum einen Fehler macht, sollte ihn verschweigen.", a:false, hint:"Wer kann den Schaden noch verhindern?", explain:"Fehler sofort melden – nur so lässt sich Schaden begrenzen. Offenheit wirkt zuverlässig."},
+        {type:"sort", q:"Du stellst dich am ersten Tag vor. Bringe es in eine sinnvolle Reihenfolge.", items:["Begrüßung","Name","Schule und Bildungsgang","Dauer des Praktikums","Was du lernen möchtest"], hint:"Vom Allgemeinen zum Persönlichen.", explain:"„Guten Morgen, ich bin … von den Technischen Schulen, Bautechnik, bin vier Wochen hier und möchte … lernen.“"},
+        {type:"choice", q:"Welche Aussage ist eine Ich-Botschaft?", options:["„Du erklärst immer alles falsch!“","„Ich habe den Schritt noch nicht verstanden.“","„Man kann das so nicht verstehen.“"], a:1, hint:"Wer spricht von sich selbst?", explain:"Ich-Botschaften beschreiben die eigene Sicht, ohne den anderen anzugreifen."},
+        {type:"gap", q:"Bevor du eine Maschine benutzt, brauchst du eine ___ durch eine Fachkraft.", a:["Unterweisung","Einweisung"], hint:"Jemand zeigt dir, wie es sicher geht.", explain:"Ohne Unterweisung keine Maschine – das schreibt der Arbeitsschutz vor."},
+        {type:"truefalse", q:"Unter 18-Jährige dürfen grundsätzlich nicht länger als 8 Stunden am Tag arbeiten.", a:true, hint:"Jugendarbeitsschutzgesetz.", explain:"Jugendarbeitsschutzgesetz: in der Regel höchstens 8 Stunden täglich und 40 Stunden pro Woche."},
+        {type:"choice", q:"Du bist mit deiner Aufgabe fertig. Was machst du?", options:["Handy rausholen","Bescheid sagen und nach der nächsten Aufgabe fragen","Nach Hause gehen"], a:1, hint:"Zeig Eigeninitiative.", explain:"Wer selbst nach Arbeit fragt, macht einen guten Eindruck."}
+      ],
+      profi:[
+        {type:"choice", q:"Ein Kollege macht dir gegenüber einen abwertenden Spruch. Was ist am sinnvollsten?", options:["Zurückbeleidigen","Ruhig in der Ich-Form sagen, dass dich das stört – und wenn es weitergeht, die Betreuungsperson oder die Schule informieren","Alles schweigend hinnehmen"], a:1, hint:"Klar, aber ohne Angriff – und Hilfe holen ist erlaubt.", explain:"Grenzen ruhig benennen; bei Wiederholung Betreuung oder Schule einschalten."},
+        {type:"gap", q:"Jugendliche, die mehr als sechs Stunden arbeiten, haben Anspruch auf mindestens ___ Minuten Pause.", a:["60"], hint:"Mehr als 4,5 bis 6 Stunden: 30 Minuten. Darüber: doppelt so viel.", explain:"Jugendarbeitsschutzgesetz § 11: 30 Minuten bei mehr als 4,5 bis 6 Stunden, 60 Minuten bei mehr als 6 Stunden."},
+        {type:"truefalse", q:"Das Du wird in der Regel von der älteren oder ranghöheren Person angeboten.", a:true, hint:"Wer entscheidet über die Nähe?", explain:"Ältere oder Vorgesetzte bieten das Du an – auf Baustellen geht das oft schnell, aber warte ab."},
+        {type:"choice", q:"Dein Betreuer sagt: „Beim Aufräumen warst du zu langsam.“ Wie reagierst du professionell?", options:["„Das stimmt gar nicht!“","„Danke für die Rückmeldung. Worauf soll ich beim nächsten Mal besonders achten?“","Beleidigt schweigen"], a:1, hint:"Kritik ist eine Chance.", explain:"Kritik annehmen und konkret nachfragen – so lernst du am meisten."},
+        {type:"sort", q:"Krankmeldung: Bringe die Schritte in die richtige Reihenfolge.", items:["Vor Arbeitsbeginn im Betrieb anrufen","Grund und voraussichtliche Dauer nennen","Schule informieren","Ärztliche Bescheinigung nach den Regeln von Betrieb und Schule abgeben"], hint:"Zuerst der Betrieb – er plant mit dir.", explain:"Betrieb anrufen → Dauer nennen → Schule informieren → Bescheinigung abgeben."},
+        {type:"truefalse", q:"Arbeitsschutzregeln gelten für Praktikanten nur, wenn der Chef auf der Baustelle ist.", a:false, hint:"Wovor schützen die Regeln?", explain:"Arbeitsschutz gilt immer und für alle – er schützt deine Gesundheit."},
+        {type:"choice", q:"Welche Frage zeigt im Praktikum echtes Interesse am Beruf?", options:["„Wann ist Feierabend?“","„Warum wird hier eine Dampfbremse eingebaut?“","„Muss ich das machen?“"], a:1, hint:"Eine Frage zur Sache.", explain:"Fachliche Fragen zeigen Interesse – und du lernst dabei."}
+      ]},
+
+    { id:"bericht", icon:"📝", title:"Praktikumsbericht", sub:"Tagesbericht · Fachsprache · Zeitform",
+      basis:[
+        {type:"choice", q:"In welcher Zeitform schreibst du einen Tagesbericht?", options:["Präteritum","Futur","Imperativ"], a:0, hint:"Der Tag ist schon vorbei.", explain:"Berichte über Vergangenes stehen im Präteritum: „Zuerst sortierte ich das Material.“"},
+        {type:"truefalse", q:"Ein Bericht ist sachlich und enthält keine Übertreibungen.", a:true, hint:"Bericht ≠ Erzählung.", explain:"Ein Bericht informiert genau und sachlich."},
+        {type:"gap", q:"Ein Bericht beantwortet die W-Fragen: Wer? Was? Wann? Wo? Wie? ___?", a:["Warum","Wieso","Weshalb"], hint:"Nach dem Grund fragen.", explain:"Die W-Fragen: Wer, was, wann, wo, wie, warum."},
+        {type:"choice", q:"Welcher Satz ist sachlich?", options:["„Die Arbeit war mega ätzend.“","„Ich trug mit einem Kollegen Gipskartonplatten ins Obergeschoss.“","„Der Tag war voll krass.“"], a:1, hint:"Was genau wurde gemacht?", explain:"Sachlich = genaue Tätigkeit ohne Wertung oder Umgangssprache."},
+        {type:"gap", q:"„Ich messe die Wand aus.“ – Präteritum: „Ich ___ die Wand aus.“", a:["maß","mass"], hint:"Starkes Verb – der Vokal ändert sich.", explain:"messen → maß (Präteritum)."},
+        {type:"truefalse", q:"In einen Tagesbericht gehören Datum und Arbeitszeit.", a:true, hint:"Wann war das?", explain:"Datum, Arbeitszeit und Einsatzort stehen am Anfang."},
+        {type:"choice", q:"Was gehört NICHT in einen Tagesbericht?", options:["Ausgeführte Tätigkeiten","Benutzte Werkzeuge und Materialien","Gerüchte über Kollegen"], a:2, hint:"Was hat mit deiner Arbeit zu tun?", explain:"Der Bericht dokumentiert deine Arbeit – Privates über andere gehört nicht hinein."}
+      ],
+      standard:[
+        {type:"gap", q:"„Wir nageln die Dachlatten an.“ – Präteritum: „Wir ___ die Dachlatten an.“", a:["nagelten"], hint:"Schwaches Verb: -te-.", explain:"nageln → nagelten."},
+        {type:"choice", q:"Welcher Satz verwendet Fachsprache?", options:["„Ich hab das Ding mit dem Teil festgemacht.“","„Ich befestigte die Konterlatte mit dem Druckluftnagler.“","„Ich hab da so was angebaut.“"], a:1, hint:"Werkzeug und Bauteil genau benennen.", explain:"Fachbegriffe machen den Bericht genau und zeigen, was du gelernt hast."},
+        {type:"sort", q:"Bringe den Tagesbericht in eine sinnvolle Reihenfolge.", items:["Datum, Arbeitszeit, Einsatzort","Tätigkeiten in zeitlicher Reihenfolge","Verwendete Werkzeuge und Materialien","Fazit: Was habe ich gelernt?"], hint:"Erst die Eckdaten, zum Schluss deine Bewertung.", explain:"Eckdaten → Tätigkeiten → Werkzeuge/Material → Fazit."},
+        {type:"truefalse", q:"Deine persönliche Meinung gehört ins Fazit, nicht in die Beschreibung der Tätigkeiten.", a:true, hint:"Bericht zuerst sachlich.", explain:"Tätigkeiten sachlich beschreiben – bewerten erst im Fazit."},
+        {type:"choice", q:"Wie formulierst du einen Arbeitsschritt im Bericht?", options:["„Dann hab ich noch irgendwie geschraubt.“","„Anschließend verschraubte ich die Holzbalken mit Winkelverbindern.“","„Schrauben! Ganz viel!“"], a:1, hint:"Verknüpfer + Präteritum + Fachbegriffe.", explain:"Zeitlicher Verknüpfer, Präteritum und Fachbegriffe – so klingt ein Bericht."},
+        {type:"gap", q:"Wörter wie „zuerst“, „danach“ und „zum Schluss“ zeigen die zeitliche ___.", a:["Reihenfolge","Abfolge"], hint:"Was kommt nach was?", explain:"Zeitliche Verknüpfer machen die Reihenfolge klar."},
+        {type:"truefalse", q:"Eine Vorgangsbeschreibung (z. B. „So stelle ich einen Zapfen her“) schreibt man im Präteritum.", a:false, hint:"Gilt sie nur für gestern – oder immer?", explain:"Vorgangsbeschreibungen stehen im Präsens, weil sie allgemein gelten. Berichte über Erlebtes stehen im Präteritum."}
+      ],
+      profi:[
+        {type:"gap", q:"„Wir heben die Baugrube aus.“ – Präteritum: „Wir ___ die Baugrube aus.“", a:["hoben"], hint:"Starkes Verb: heben – …", explain:"heben → hob → wir hoben."},
+        {type:"choice", q:"Welcher Fazit-Satz ist am aussagekräftigsten?", options:["„War gut.“","„Besonders gelernt habe ich, wie wichtig genaues Anreißen ist: Ein falsch übertragenes Maß hätte das Brett unbrauchbar gemacht.“","„Alles okay, nichts Besonderes.“"], a:1, hint:"Konkret und mit Begründung.", explain:"Ein gutes Fazit nennt eine konkrete Erkenntnis und begründet sie."},
+        {type:"sort", q:"Vorgangsbeschreibung: Bringe die Schritte beim Zuschneiden eines Brettes in die richtige Reihenfolge.", items:["Maß aus der Zeichnung ablesen","Maß auf das Brett übertragen und anreißen","Brett sicher auflegen oder einspannen","Entlang der Linie sägen","Schnittkante kontrollieren und schleifen"], hint:"Erst messen, dann sägen.", explain:"Ablesen → Anreißen → Sichern → Sägen → Kontrollieren."},
+        {type:"gap", q:"„Der Polier gibt uns eine Anweisung.“ – Präteritum: „Der Polier ___ uns eine Anweisung.“", a:["gab"], hint:"geben – …", explain:"geben → gab."},
+        {type:"choice", q:"Welche Formulierung passt in einen sachlichen Bericht?", options:["„Der Chef hat total rumgeschrien.“","„Der Vorarbeiter wies uns deutlich darauf hin, die Absturzsicherung zu benutzen.“","„Der Chef war mies drauf.“"], a:1, hint:"Was ist passiert – ohne Wertung?", explain:"Sachlich wiedergeben, was gesagt wurde – ohne Umgangssprache und Wertung."},
+        {type:"gap", q:"Ein Bericht vermeidet Wertungen und Gefühle. Er ist deshalb ___.", a:["sachlich","objektiv","neutral"], hint:"Es geht um die Sache.", explain:"Sachlich = an Tatsachen orientiert."},
+        {type:"truefalse", q:"Abkürzungen wie „z. B.“ sind im Bericht erlaubt, Umgangssprache wie „voll“ oder „krass“ nicht.", a:true, hint:"Standardsprache vs. Jugendsprache.", explain:"Gängige Abkürzungen sind in Ordnung, Umgangssprache nicht."},
+        {type:"choice", q:"„Nachdem wir die Schalung ___, betonierten wir das Fundament.“ – Was passt?", options:["aufgestellt hatten","aufstellen","aufstellen werden"], a:0, hint:"Was passierte VOR dem Betonieren?", explain:"Vorzeitigkeit in der Vergangenheit: Plusquamperfekt („aufgestellt hatten“)."}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"Anschreiben (DIN 5008)", rows:[
+      ["Betreff","ohne das Wort „Betreff“, fett"],
+      ["Anrede","„Sehr geehrte Frau …,“ / „Sehr geehrte Damen und Herren,“ – danach klein weiter"],
+      ["Einleitung","Bezug zum Betrieb: Warum gerade hier?"],
+      ["Hauptteil","Was kann ich? Eigenschaften mit Beispiel belegen"],
+      ["Schluss","„Über eine Einladung zu einem Gespräch freue ich mich.“ – kein Konjunktiv"],
+      ["Gruß","„Mit freundlichen Grüßen“ – ohne Komma, dann Unterschrift"],
+      ["Anlagen","z. B. Lebenslauf, Zeugnis"],
+      ["Länge","höchstens eine Seite"]]},
+    {title:"Lebenslauf", rows:[
+      ["Form","tabellarisch, übersichtlich"],
+      ["Reihenfolge","Neuestes zuerst"],
+      ["Inhalt","Persönliche Daten · Schulbildung · Praxiserfahrung · Kenntnisse · Interessen"],
+      ["Foto","freiwillig – wenn, dann seriös"],
+      ["Versand","alles als eine PDF-Datei mit klarem Namen"]]},
+    {title:"Telefon & E-Mail", rows:[
+      ["Vorbereiten","Stift, Papier, Kalender, Fragen notieren"],
+      ["Melden","„Guten Tag, mein Name ist … Ich rufe wegen eines Praktikumsplatzes an.“"],
+      ["Nachfragen","Namen buchstabieren lassen · Ergebnis wiederholen (paraphrasieren)"],
+      ["Abschied","„Vielen Dank. Auf Wiederhören!“"],
+      ["E-Mail","Betreff · Anrede · Anliegen · Bitte · Gruß · Signatur · Anhang prüfen"]]},
+    {title:"Im Betrieb", rows:[
+      ["Pünktlich","lieber 10 Minuten früher"],
+      ["Anrede","„Sie“, bis dir das Du angeboten wird"],
+      ["Sicherheit","Schutzkleidung tragen · Maschinen nur nach Unterweisung"],
+      ["Handy","nur in den Pausen"],
+      ["Fehler","sofort melden"],
+      ["Kritik","„Danke. Worauf soll ich achten?“"],
+      ["Krank?","vor Arbeitsbeginn Betrieb anrufen + Schule informieren"],
+      ["Unter 18","max. 8 h/Tag, 40 h/Woche · Pause 30 min (mehr als 4,5 h) bzw. 60 min (mehr als 6 h)"]]},
+    {title:"Praktikumsbericht", rows:[
+      ["Zeitform","Präteritum · Vorzeitigkeit: Plusquamperfekt"],
+      ["Stil","sachlich · Fachbegriffe · keine Umgangssprache"],
+      ["Aufbau","Datum/Zeit/Ort → Tätigkeiten → Werkzeuge & Material → Fazit"],
+      ["Verknüpfer","zuerst · danach · anschließend · zum Schluss"],
+      ["Vorgangsbeschreibung","Präsens · Schritt für Schritt"]]},
+    {title:"Starke Verben im Präteritum", rows:[
+      ["messen → maß","heben → hob"],
+      ["geben → gab","nehmen → nahm"],
+      ["tragen → trug","schneiden → schnitt"]]}
+  ],
+  wrongMsgs: ["Zweimal messen, einmal sägen – schau dir den Tipp an!","Fast! Versuch’s noch einmal.","Kein Problem – Fehler sind zum Lernen da.","Nicht ganz. Du schaffst das!","Noch nicht – lies die Aufgabe nochmal genau."],
+  rightMsgs: ["Richtig! 🎉","Stark! 💪","Genau so! ✅","Sauber gearbeitet! ⭐","Passt wie angegossen! 🎯"],
+  levelNames: ["Praktikant:in","Lehrling","Geselle/Gesellin","Vorarbeiter:in","Polier:in","Meister:in","Bauleitung"]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#1f5fa3","#14855a","#f5b301","#e8457a","#2f8bff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" aria-label="Antwort">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
+</script>
+</body>
+</html>
