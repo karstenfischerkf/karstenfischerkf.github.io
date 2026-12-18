@@ -294,7 +294,7 @@ footer p{border-top:0!important;font-weight:700;background:rgba(15,29,51,.55);-w
   <div class="wrap hero">
     <div>
       <h1>Herrn Fischers <em>Lerngalaxie</em></h1>
-      <p class="sub">Deutsch/Kommunikation, Bautechnik, Escape Rooms und kleine Werkzeuge für den Unterricht – einfach antippen und loslegen.</p>
+      <p class="sub">Deutsch/Kommunikation, Bautechnik und kleine Werkzeuge für den Unterricht – einfach antippen und loslegen.</p>
       <label class="search"><input type="search" id="q" placeholder="Suchen, z. B. Praktikum" aria-label="Suchen" autocomplete="off"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><button type="button" class="q-clear" id="qClear" aria-label="Suche löschen" hidden>✕</button></label>
       <div class="q-status" id="qStatus" aria-live="polite" hidden><button type="button" class="q-jump" id="qJump"></button></div>
       <div><a class="academy-cta" href="/academy/"><span aria-hidden="true">🚀</span><span>Hier geht’s zur Lerngalaxie Academy <small>(für Lernende)</small></span><span class="arr" aria-hidden="true">→</span></a></div>
@@ -477,34 +477,11 @@ const SECTIONS = [
     { icon: "📝", title: "Arbeitsblatt-Werkstatt", info: "Arbeitsblätter für jedes Fach zusammenklicken · Klasse, Niveau, Aufgabenarten, Differenzierung, Design · Live-Vorschau · Claude recherchiert & baut Word/PDF inkl. Lösung, Tafelbild, Erwartungshorizont oder ganze Reihe · kostenlos", href: "/arbeitsblatt-werkstatt/" },
     { icon: "🖋️", title: "Schreibwerkstatt", info: "KI-Feedback zu Texten von Lernenden (wie FelloFish) · alle Fächer & eigenes Material · getippt oder handschriftlich (Foto) · Ampel-Kriterien, Fehler, nächste Schritte · Lehrkraft-Ansicht mit Notenvorschlag · mit KI-Feedback", href: "/schreibwerkstatt/#lehrer" },
     { icon: "💡", iconImg: "/ideen-board/ideen-icon.png", title: "Ideen-Board", info: "Pinnwand wie Padlet & TaskCards … nur besser! · Spalten, freie Pinnwand mit Verbindungen, Mindmap, Kachel-Wand · Lernende pinnen live per QR-Code mit · Bilder, Links, YouTube, Likes & Kommentare", href: "/ideen-board/" },
-    { icon: "🎧", title: "Listening Studio", info: "Hörverstehen finden oder erstellen · echte Aufnahmen (BBC, VOA …) oder eigener KI-Hörtext · A1–C2 · fertiges Arbeitsblatt mit Punkten, Lösung & Notenschlüssel · Drucken/Word · MP3", href: "/hoerverstehen/" },
-    { icon: "🚀", title: "Lerngalaxie Academy (für Lernende)", info: "Die Plattform für Lernende · Escape Rooms, Grammatik, Abi-Training (Text- & Cartoon-Analyse), Listening, Vocab Voyager, Word Fighters · nur Inhalte für Lernende · Link: eure-adresse.github.io/academy", href: "/academy/", link: { t: "📱 QR-Code für den Beamer zeigen", href: "/academy/#qr" } },
+    { icon: "🚀", title: "Lerngalaxie Academy (für Lernende)", info: "Die Plattform für Lernende · Übungsseiten und Escape Rooms · nur Inhalte für Lernende · Link: karstenfischerkf.github.io/academy", href: "/academy/", link: { t: "📱 QR-Code für den Beamer zeigen", href: "/academy/#qr" } },
     { icon: "📱", title: "QR-Code-Generator", info: "QR-Codes für Links, Texte/Botschaften, WLAN oder E-Mail · Überschrift und Beschriftung · Farben und Verläufe, runde Punkte, eigene Ecken, Rahmen (Scan-mich, Ticket, Escape Room, festlich: Weihnachten, Party, Ostern …) · Emoji, Text oder TSST-Logo in der Mitte · Lesbarkeits-Ampel · Beamer, PNG, SVG, Druckblatt · kostenlos, Codes laufen nie ab", href: "/qr-code/" },
     { icon: "🪧", title: "Statement-Wand", info: "Mini-Präsentation für den Beamer · Statements & Fragen, Meinungslinie, Zwei Seiten, Vier Ecken · Lernende positionieren sich im Raum · weiter mit Pfeiltasten, Presenter oder Wischen · Titelkarte, live ändern, Countdown", href: "/statement-wand/" },
     { icon: "⏱️", title: "Timer", info: "Großer Beamer-Timer · Countdown, Stoppuhr & Abläufe wie Think-Pair-Share · Signale, Fokus-Klang, Vollbild · auch als Mini-Timer auf anderen Seiten einblendbar", href: "/timer/" },
     { icon: "🎰", title: "Der Freiwilligen-Automat", info: "Klassen-Randomizer als Spielautomat & Gruppen-Generator · Klassen anlegen, Joker, Aufgaben-Walze, Timer, Rollen · mit Sound", href: "/randomizer/" },
-  ]},
-  { id: "escape", title: "🔐 Escape Rooms", intro: "Spielbare Escape Rooms mit Teams, Live-Ranking und Lehrkraft-Ansicht.", items: [
-    { icon: "🖼", title: "What’s Yours Is Mine", info: "Textanalyse · Guardian „Instagram, an artist and the $100,000 selfies“ · Englisch-LK · 60–90 Minuten · mit KI-Feedback", href: "/whats-yours-is-mine/" },
-    { icon: "🌱", title: "Doom Loop", info: "Sachtextanalyse · Cavendish „How to break out of the climate doom loop“ · Oberstufe GK · 60–90 Minuten · mit KI-Feedback", href: "/doom-loop/" },
-    { icon: "🐉", title: "Slay the Dragon", info: "Kurzgeschichte „The Dragon“ · Zusammenfassung & Charakterisierung · Klasse 11 · 60 Minuten · mit KI-Feedback", href: "/slay-the-dragon/", link: { t: "🔗 Schritt 2 · Textanalyse: Slay the Dragon Part 2", href: "/short-story-lab/" } },
-    { icon: "🐉", title: "Slay the Dragon Part 2", info: "Textanalyse der Kurzgeschichte „The Dragon“ · Lernpfad für 2 Doppelstunden · Kl. 11 (B2) · Warm-up, Info, Lesen, Spannungskurve, Merkmal-Detektive · Text mit KI-Feedback · Checkpoints & Lehrkraft-Ansicht", href: "/short-story-lab/", link: { t: "🔗 Schritt 1 · Textverständnis: Slay the Dragon", href: "/slay-the-dragon/" } },
-    { icon: "🥙", title: "Grand Theft Döner 3: Tomorrow Never Döners", info: "will & going to · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-3/" },
-    { icon: "🥙", title: "Grand Theft Döner 4: Been There, Döner That", info: "Simple Past & Present Perfect · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-4/" },
-    { icon: "🥙", title: "Grand Theft Döner 5: Back to the Döner", info: "Finale · alle Zeiten gemischt · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-5/" },
-    { icon: "🥙", title: "Grand Theft Döner 6: Smooth Operators", info: "Adjektive & Adverbien · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-6/" },
-  ]},
-  { id: "grammatik", title: "📚 Grammatikübungen", intro: "Übungsseiten zum selbstständigen Lernen und für Live-Quizze in der Klasse.", items: [
-    { icon: "⚙️", title: "Engineering Grammar Lab", info: "Alle Zeiten & Strukturen mit Technik-Themen · Spickzettel & Live-Quiz · Englisch GK Klasse 13 · Berufskolleg", href: "/engineering-lab/" },
-    { icon: "⏳", title: "Tense Quest", info: "Alle Zeiten bis Klasse 10 – einzeln, als Zeitform-Paare und gemischt · Arcade mit Detektiv-Fällen & Boss-Kampf · Spickzettel & Live-Quiz · Klasse 10", href: "/tense-quest/" },
-    { icon: "⚽", title: "Simple Past Quest", info: "Simple Past: regelmäßig, unregelmäßig, Verneinung & Fragen · Spickzettel & Live-Quiz · Klasse 9/10", href: "/simple-past-quest/" },
-  ]},
-  { id: "englisch", title: "🇬🇧 Englisch-Werkzeuge", intro: "Werkzeuge für den Englischunterricht: sprechen, wiederholen, Rückmeldung geben.", items: [
-    { icon: "🎙️", title: "Talk Roulette", info: "Sprechtraining · Themen-Roulette mit Vorbereitungs- und Sprechzeit · ON-AIR-Studio · Beamer", href: "/talk-roulette/" },
-    { icon: "🥊", title: "Word Fighters", info: "Vokabel-Duell · zwei Personen oder Teams an einem iPad · eigene Wortlisten · mit Sound", href: "/vokabel-duell/" },
-    { icon: "🛰️", title: "Vocab Voyager", info: "Vokabeln allein üben wie in einer Sprach-App · Lektionen, Wiederholung nach Lernstand, Vokabeltest mit Note · 17 Wortpakete + eigene Listen (eintippen, per KI oder per Link/QR an die Klasse teilen)", href: "/academy/vokabeln/?lg" },
-    { icon: "🥋", title: "Operator Dojo", info: "Abi-Operatoren trainieren · Lernkarten, AFB, Fehler finden · Gürtel-System · Oberstufe", href: "/operatoren-dojo/" },
-    { icon: "🎟", title: "Exit Ticket", info: "Stundenabschluss per QR-Code · Selbsteinschätzung, Quizfrage, offene Fragen · Live-Auswertung", href: "/exit-ticket/" },
   ]},
 
 ];
